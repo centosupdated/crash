@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.0.2
-Release: 6%{?dist}
+Release: 7%{?dist}.1
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -19,6 +19,8 @@ Patch1: rhel7.0_beta.patch
 Patch2: kmem-S-CONFIG_SLUB.patch
 Patch3: S390X_NR_CPUS.patch
 Patch4: backtrace_fixes.patch
+Patch5: ps-performance.patch
+Patch6: fix-ps-performance-on-live-system.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -44,6 +46,8 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch2 -p1 -b kmem-S-CONFIG_SLUB.patch
 %patch3 -p1 -b S390X_NR_CPUS.patch
 %patch4 -p1 -b backtrace_fixes.patch
+%patch5 -p1 -b ps-performance.patch
+%patch6 -p1 -b fix-ps-performance-on-live-system.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -72,6 +76,14 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Tue Sep 23 2014 Dave Anderson <anderson@redhat.com> - 7.0.2-7
+- Fix ps performance patch regression on live systems.
+- Resolves: rhbz#1142139
+
+* Thu Sep 18 2014 Dave Anderson <anderson@redhat.com> - 7.0.2-7
+- Z-stream fix for "ps sub-command shows massive performance degradation"
+- Resolves: rhbz#1142139
+
 * Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 7.0.2-6
 - Mass rebuild 2014-01-24
 
