@@ -3,24 +3,21 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.0.2
-Release: 7%{?dist}.1
+Version: 7.0.9
+Release: 4%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
 URL: http://people.redhat.com/anderson
 ExclusiveOS: Linux
-ExclusiveArch: %{ix86} ia64 x86_64 ppc ppc64 s390 s390x %{arm} aarch64
+ExclusiveArch: %{ix86} ia64 x86_64 ppc ppc64 s390 s390x %{arm} aarch64 ppc64le
 Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
 Requires: binutils
 Patch0: lzo_snappy.patch
-Patch1: rhel7.0_beta.patch
-Patch2: kmem-S-CONFIG_SLUB.patch
-Patch3: S390X_NR_CPUS.patch
-Patch4: backtrace_fixes.patch
-Patch5: ps-performance.patch
-Patch6: fix-ps-performance-on-live-system.patch
+Patch1: use_QEMU_registers_for_active_task_backtraces.patch
+Patch2: bt-mislabeling.patch
+Patch3: ppc64_bt_active_task.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -42,12 +39,9 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %prep
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
-%patch1 -p1 -b rhel7.0_beta.patch
-%patch2 -p1 -b kmem-S-CONFIG_SLUB.patch
-%patch3 -p1 -b S390X_NR_CPUS.patch
-%patch4 -p1 -b backtrace_fixes.patch
-%patch5 -p1 -b ps-performance.patch
-%patch6 -p1 -b fix-ps-performance-on-live-system.patch
+%patch1 -p1 -b use_QEMU_registers_for_active_task_backtraces.patch
+%patch2 -p1 -b bt-mislabeling.patch
+%patch3 -p1 -b ppc64_bt_active_task.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -76,13 +70,42 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
-* Tue Sep 23 2014 Dave Anderson <anderson@redhat.com> - 7.0.2-7
-- Fix ps performance patch regression on live systems.
-- Resolves: rhbz#1142139
+* Mon Jan 26 2015 Dave Anderson <anderson@redhat.com> - 7.0.9-4
+  Fix ppc64 "bt" command for active tasks in compressed kdumps.
+  Resolves: rhbz#1184401
 
-* Thu Sep 18 2014 Dave Anderson <anderson@redhat.com> - 7.0.2-7
-- Z-stream fix for "ps sub-command shows massive performance degradation"
-- Resolves: rhbz#1142139
+* Mon Jan 12 2015 Dave Anderson <anderson@redhat.com> - 7.0.9-3
+  Fix "bt" command mislabeling errors.
+  Resolves: rhbz#1179476
+
+* Mon Dec 08 2014 Dave Anderson <anderson@redhat.com> - 7.0.9-2
+- Use registers from QEMU-generated ELF and compressed kdump headers 
+  for active task backtraces.
+- Resolves: rhbz#1169555
+
+* Fri Nov 14 2014 Dave Anderson <anderson@redhat.com> - 7.0.9-1
+- Rebase to upstream version 7.0.9.
+- Resolves: rhbz#1110513
+
+* Tue Sep 23 2014 Dave Anderson <anderson@redhat.com> - 7.0.8-2
+- Fix ps performance patch regression on live systems.
+- Resolves: rhbz#1134177
+- Minor build-related fixes for ppc64le.
+- Resolves: rhbz#1123991
+
+* Fri Sep 12 2014 Dave Anderson <anderson@redhat.com> - 7.0.8-1
+- Rebase to upstream version 7.0.8.
+- Resolves: rhbz#1110513
+- Fix to calculate the physical base address of dumpfiles created
+  by a "virsh dump" of an OVMF guest.
+- Resolves: rhbz#1080698
+- Support for aarch64 architecture.
+- Resolves: rhbz#1110551
+- Fix to prevent crash from spinning endlessly on a corrupted/truncated
+  dumpfile whose bitmap data is not wholly contained within the file.
+- Resolves: rhbz#1114088
+- Support for ppc64le architecture.
+- Resolves: rhbz#1123991
 
 * Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 7.0.2-6
 - Mass rebuild 2014-01-24
