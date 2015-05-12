@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.0.9
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -18,6 +18,7 @@ Patch0: lzo_snappy.patch
 Patch1: use_QEMU_registers_for_active_task_backtraces.patch
 Patch2: bt-mislabeling.patch
 Patch3: ppc64_bt_active_task.patch
+Patch4: sadump_16TB.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -42,6 +43,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch1 -p1 -b use_QEMU_registers_for_active_task_backtraces.patch
 %patch2 -p1 -b bt-mislabeling.patch
 %patch3 -p1 -b ppc64_bt_active_task.patch
+%patch4 -p1 -b sadump_16TB.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -70,6 +72,10 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Tue Apr  7 2015 Dave Anderson <anderson@redhat.com> - 7.0.9-5
+- Support new sadump format that can represent more than 16 TB physical memory space
+  Resolves: rhbz#1182383
+
 * Mon Jan 26 2015 Dave Anderson <anderson@redhat.com> - 7.0.9-4
   Fix ppc64 "bt" command for active tasks in compressed kdumps.
   Resolves: rhbz#1184401
