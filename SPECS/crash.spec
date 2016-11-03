@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.1.2
-Release: 3%{?dist}.1
+Version: 7.1.5
+Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -15,10 +15,7 @@ Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
 Requires: binutils
 Patch0: lzo_snappy.patch
-Patch1: recognize_multiple_page_slab_cache.patch
-Patch2: fix_ARM64_bt-f_SIGSEGV.patch
-Patch3: fix_sadump_read_failures.patch
-Patch4: sadump_read_excluded_pages.patch
+Patch1: module_symbol_order.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -40,10 +37,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %prep
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
-%patch1 -p1 -b recognize_multiple_page_slab_cache.patch
-%patch2 -p1 -b fix_ARM64_bt-f_SIGSEGV.patch
-%patch3 -p1 -b fix_sadump_read_failures.patch
-%patch4 -p1 -b sadump_read_excluded_pages.patch
+%patch1 -p1 -b module_symbol_order.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -72,9 +66,25 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
-* Tue Apr  5 2017 Dave Anderson <anderson@redhat.com> - 7.1.2-3.el7_2.1
-- crash: fails to read excluded pages by default on sadump-related formats
-  Resolves: rhbz#1324115
+* Wed Sep 14 2016 Dave Anderson <anderson@redhat.com> - 7.1.5-2
+- Fix for kernel module symbol gathering when the ordering of module
+  symbol name strings does not match the order of the kernel_symbol
+  structures.
+- Resolves: rhbz#1375130
+
+* Thu Apr 28 2016 Dave Anderson <anderson@redhat.com> - 7.1.5-1
+- Rebase to upstream version 7.1.5
+  Resolves: rhbz#1292566
+- Decode clflushopt instruction
+  Resolves: rhbz#1262479
+- Support AArch64 QEMU generated dumps 
+  Resolves: rhbz#1299873
+- crash: zero-size memory allocation (aarch64) 
+  Resolves: rhbz#1312738
+
+* Tue Apr  5 2016 Dave Anderson <anderson@redhat.com> - 7.1.2-4
+- crash: fails to read excluded pages by default on sadump-related format
+  Resolves: rhbz#1304260
 
 * Mon Nov 23 2015 Dave Anderson <anderson@redhat.com> - 7.1.2-3
 - crash fails to read or wrongly reads some parts of memory in sadump vmcore format
