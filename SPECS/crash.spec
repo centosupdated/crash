@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.2.3
-Release: 18%{?dist}
+Version: 7.2.6
+Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -15,29 +15,9 @@ Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
 Requires: binutils
 Patch0: lzo_snappy.patch
-Patch1: github_46d21219_to_9446958f.patch
-Patch2: github_95daa11b.patch
-Patch3: github_b9d76838_c79a11fa_proc_kcore.patch
-Patch4: github_1926150e_ppc64_stacksize.patch
-Patch5: github_28fa7bd0_to_02efd083.patch
-Patch6: github_9b494b70_to_eb823b79.patch
-Patch7: github_a10917ba_to_e9532aea.patch
-Patch8: rhel8_build.patch
-Patch9: github_ppc64_5fe78861_7e393689_599a6579_72cc0cba.patch
-Patch10: github_3141bba9.patch
-Patch11: github_c5f45d6c.patch
-Patch12: github_f3a53059.patch
-Patch13: github_64dad6d0.patch
-Patch14: rhel8_ppc64_max_physmem_bits.patch
-Patch15: github_27a6ebd0_dev-p.patch
-Patch16: github_ced52552_dev-p_offsets.patch
-Patch17: github_361f050e_dev-d.patch
-Patch18: github_0f65ae0c_readline.patch
-Patch19: github_6b93714b_cmdline.patch
-Patch20: github_8618ddd8_CONFIG_ARM64_USER_VA_BITS_52
-Patch21: github_ac5a7889_CONFIG_ARM64_PA_BITS.patch
-Patch22: github_a89ec821_vmcoreinfo_plugin.patch
-Patch23: github_2f57a96c_files-c-p.patch
+Patch1: rhel8_build.patch
+Patch2: github_bf48dd4e_arm64_devmem_read_error.patch
+Patch3: github_b1a6e13a_p_regression.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -59,29 +39,9 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %prep
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
-%patch1 -p1 -b github_46d21219_to_9446958f.patch
-%patch2 -p1 -b github_95daa11b.patch
-%patch3 -p1 -b github_b9d76838_c79a11fa_proc_kcore.patch
-%patch4 -p1 -b github_1926150e_ppc64_stacksize.patch
-%patch5 -p1 -b github_28fa7bd0_to_02efd083.patch
-%patch6 -p1 -b github_9b494b70_to_eb823b79.patch
-%patch7 -p1 -b github_a10917ba_to_e9532aea.patch
-%patch8 -p1 -b rhel8_build.patch
-%patch9 -p1 -b github_ppc64_5fe78861_7e393689_599a6579_72cc0cba.patch
-%patch10 -p1 -b github_3141bba9.patch 
-%patch11 -p1 -b github_c5f45d6c.patch
-%patch12 -p1 -b github_f3a53059.patch
-%patch13 -p1 -b github_64dad6d0.patch
-%patch14 -p1 -b rhel8_ppc64_max_physmem_bits.patch
-%patch15 -p1 -b github_27a6ebd0_dev-p.patch
-%patch16 -p1 -b github_ced52552_dev-p_offsets.patch
-%patch17 -p1 -b github_361f050e_dev-d.patch
-%patch18 -p1 -b github_0f65ae0c_readline.patch
-%patch19 -p1 -b github_6b93714b_cmdline.patch
-%patch20 -p1 -b github_8618ddd8_CONFIG_ARM64_USER_VA_BITS_52
-%patch21 -p1 -b github_ac5a7889_CONFIG_ARM64_PA_BITS.patch
-%patch22 -p1 -b github_a89ec821_vmcoreinfo_plugin.patch
-%patch23 -p1 -b github_2f57a96c_files-c-p.patch
+%patch1 -p1 -b rhel8_build.patch
+%patch2 -p1 -b github_bf48dd4e_arm64_devmem_read_error.patch
+%patch3 -p1 -b github_b1a6e13a_p_regression.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -110,6 +70,20 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Mon Jun 10 2019 Dave Anderson <anderson@redhat.com> - 7.2.6-2
+- Fix "p" command regression
+  Resolves: rhbz#1718417  
+- Fix arm64 debug kernel read error message during initialization
+  Resolves: rhbz#1718736 
+
+* Mon May  6 2019 Dave Anderson <anderson@redhat.com> - 7.2.6-1
+- Rebase to latest upstream sources
+  Resolves: rhbz#1686560 
+- Utilize the VMCOREINFO PT_NOTE in /proc/kcore header
+  Resolves: rhbz#1627528
+- Support extraction of CONFIG_PROC_VMCORE_DEVICE_DUMP data from dumpfile header
+  Resolves: rhbz#1702535
+
 * Thu Feb 14 2019 Dave Anderson <anderson@redhat.com> - 7.2.3-18
 - Fix "files -c" and "files -p" options
   Resolves: rhbz#1673285
