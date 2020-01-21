@@ -3,7 +3,7 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.2.6
+Version: 7.2.7
 Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
@@ -16,8 +16,7 @@ BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
 Requires: binutils
 Patch0: lzo_snappy.patch
 Patch1: rhel8_build.patch
-Patch2: github_bf48dd4e_arm64_devmem_read_error.patch
-Patch3: github_b1a6e13a_p_regression.patch
+Patch2: github_105a3e13_to_b5c2359f.patch 
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -40,8 +39,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
 %patch1 -p1 -b rhel8_build.patch
-%patch2 -p1 -b github_bf48dd4e_arm64_devmem_read_error.patch
-%patch3 -p1 -b github_b1a6e13a_p_regression.patch
+%patch2 -p1 -b github_105a3e13_to_b5c2359f.patch 
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -70,6 +68,12 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Mon Nov 11 2019 Dave Anderson <anderson@redhat.com> - 7.2.7-2
+- Rebase to latest upstream sources
+  Resolves: rhbz#1738619
+- Support for KASLR on s390x
+  Resolves: rhbz# 1753172
+
 * Mon Jun 10 2019 Dave Anderson <anderson@redhat.com> - 7.2.6-2
 - Fix "p" command regression
   Resolves: rhbz#1718417  
