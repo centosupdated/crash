@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.2.6
-Release: 2%{?dist}
+Version: 7.2.7
+Release: 3%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -16,8 +16,8 @@ BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
 Requires: binutils
 Patch0: lzo_snappy.patch
 Patch1: rhel8_build.patch
-Patch2: github_bf48dd4e_arm64_devmem_read_error.patch
-Patch3: github_b1a6e13a_p_regression.patch
+Patch2: github_105a3e13_to_b5c2359f.patch 
+Patch3: github_5cbb2fd8_to_6c1c8ac6.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -40,8 +40,8 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
 %patch1 -p1 -b rhel8_build.patch
-%patch2 -p1 -b github_bf48dd4e_arm64_devmem_read_error.patch
-%patch3 -p1 -b github_b1a6e13a_p_regression.patch
+%patch2 -p1 -b github_105a3e13_to_b5c2359f.patch 
+%patch3 -p1 -b github_5cbb2fd8_to_6c1c8ac6.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -70,6 +70,20 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Mon Feb  3 2020 Dave Anderson <anderson@redhat.com> - 7.2.7-3
+- Rebase to github commit 6c1c8ac6
+  Resolves: rhbz#1738619
+- Fix "log -a" option
+  Resolves: rhbz#1785537
+- Fix for ELF kdump vmcores form s390x KASLR kernels
+  Resolves: rhbz#1786996
+
+* Mon Nov 11 2019 Dave Anderson <anderson@redhat.com> - 7.2.7-2
+- Rebase to latest upstream sources
+  Resolves: rhbz#1738619
+- Support for KASLR on s390x
+  Resolves: rhbz# 1753172
+
 * Mon Jun 10 2019 Dave Anderson <anderson@redhat.com> - 7.2.6-2
 - Fix "p" command regression
   Resolves: rhbz#1718417  
