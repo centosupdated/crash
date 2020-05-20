@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.2.3
-Release: 10%{?dist}
+Release: 11%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -29,6 +29,7 @@ Patch11: github_7e393689_ppc64_bt_user_space.patch
 Patch12: github_6596f112_alternate_list_loop_detect.patch
 Patch13: github_0f65ae0c_readline_tab_completion.patch
 Patch14: github_6b93714b_cmdline.patch
+Patch15: github_f701ecad_a812e59a_timer_rhel7.6.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -64,6 +65,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch12 -p1 -b github_6596f112_alternate_list_loop_detect.patch
 %patch13 -p1 -b github_0f65ae0c_readline_tab_completion.patch
 %patch14 -p1 -b github_6b93714b_cmdline.patch
+%patch15 -p1 -b github_f701ecad_a812e59a_timer_rhel7.6.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -92,6 +94,10 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Tue Mar 31 2019 Dave Anderson <anderson@redhat.com> - 7.2.3-11
+- Fix to prevent display of invalid "timer" command entries
+  Resolves: rhbz#1818084
+
 * Tue Jan  8 2019 Dave Anderson <anderson@redhat.com> - 7.2.3-10
 - Restrict command line to 1500 bytes
   Resolves: rhbz#1663792
