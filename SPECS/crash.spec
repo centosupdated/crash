@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.2.8
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -20,6 +20,7 @@ Patch0: lzo_snappy.patch
 Patch1: rhel8_build.patch
 Patch2: github_b80b16549e24.patch
 Patch3: github_0f29a8ac6b73.patch
+Patch4: github_1c45cea02df7.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -44,6 +45,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch1 -p1 -b rhel8_build.patch
 %patch2 -p1 -b github_b80b16549e24.patch
 %patch3 -p1 -b github_0f29a8ac6b73.patch
+%patch4 -p1 -b github_1c45cea02df7.patch
 
 %build
 cp %{SOURCE1} .
@@ -74,6 +76,10 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Mon Jul 27 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-5
+- aarch64: Support reading extended 52-bit address space via crash-utility
+  Resolves: rhbz#1861086
+
 * Fri Jul 10 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-4
 - Replace people.redhat.com references with github equivalents.
   Resolves: rhbz#1851745
