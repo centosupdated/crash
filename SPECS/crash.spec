@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.2.3
-Release: 11%{?dist}
+Release: 11%{?dist}.1
 License: GPLv3
 Group: Development/Debuggers
 Source: http://people.redhat.com/anderson/crash-%{version}.tar.gz
@@ -30,6 +30,7 @@ Patch12: github_6596f112_alternate_list_loop_detect.patch
 Patch13: github_0f65ae0c_readline_tab_completion.patch
 Patch14: github_6b93714b_cmdline.patch
 Patch15: github_f701ecad_a812e59a_timer_rhel7.6.patch
+Patch16: github_b97e7fd4e826_to_8b50d94ada21.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -66,6 +67,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch13 -p1 -b github_0f65ae0c_readline_tab_completion.patch
 %patch14 -p1 -b github_6b93714b_cmdline.patch
 %patch15 -p1 -b github_f701ecad_a812e59a_timer_rhel7.6.patch
+%patch16 -p1 -b github_b97e7fd4e826_to_8b50d94ada21.patch
 
 %build
 make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}"
@@ -94,6 +96,10 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Wed Sep 23 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.3-11.1
+- crash/sadump, kaslr: fix failure of calculating kaslr_offset due to an sadump format restriction
+  Resolves: rhbz#1854016
+
 * Tue Mar 31 2019 Dave Anderson <anderson@redhat.com> - 7.2.3-11
 - Fix to prevent display of invalid "timer" command entries
   Resolves: rhbz#1818084
