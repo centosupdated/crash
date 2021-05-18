@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.2.8
-Release: 7%{?dist}
+Version: 7.2.9
+Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -18,11 +18,7 @@ Requires: binutils
 Provides: bundled(gdb) = 7.6
 Patch0: lzo_snappy.patch
 Patch1: rhel8_build.patch
-Patch2: github_b80b16549e24.patch
-Patch3: github_0f29a8ac6b73.patch
-Patch4: github_1c45cea02df7.patch
-Patch5: github_9596b4388ea5.patch
-Patch6: github_b97e7fd4e826_to_8b50d94ada21.patch
+Patch2: rhel8_arm64_52_bit_fix.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -45,11 +41,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy.patch
 %patch1 -p1 -b rhel8_build.patch
-%patch2 -p1 -b github_b80b16549e24.patch
-%patch3 -p1 -b github_0f29a8ac6b73.patch
-%patch4 -p1 -b github_1c45cea02df7.patch
-%patch5 -p1 -b github_9596b4388ea5.patch
-%patch6 -p1 -b github_b97e7fd4e826_to_8b50d94ada21.patch
+%patch2 -p1 -b rhel8_arm64_52_bit_fix.patch
 
 %build
 cp %{SOURCE1} .
@@ -80,6 +72,21 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Tue Dec 1 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.9-2
+- Fix the sources file to add gdb-7.6 tarball
+  [The line was somehow removed when using rhpkg new-sources to
+   update the crash tarball location]
+  Resolves: rhbz#1881854
+
+* Tue Dec 1 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.9-1
+- Rebase to upstream crash version 7.2.9
+- Also minimize the rhel-only patches to the bare minimum.
+  Resolves: rhbz#1881854
+
+* Wed Nov 5 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-8
+- crash/arm64: Fix arm64 read error with 'idmap_ptrs_per_pgd' symbol with debug kernel
+  Resolves: rhbz#1876039
+
 * Mon Aug 17 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-7
 - crash/sadump, kaslr: fix failure of calculating kaslr_offset due to an sadump format restriction
   Resolves: rhbz#1855527
