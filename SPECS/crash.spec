@@ -3,7 +3,7 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.2.9
+Version: 7.3.0
 Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
@@ -72,6 +72,13 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Fri May 14 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-2
+- Update the sha512 hash in the sources file to solve the
+  compilation issues
+
+* Thu May 13 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-1
+- Rebase to upstream 7.3.0
+
 * Tue Dec 1 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.9-2
 - Fix the sources file to add gdb-7.6 tarball
   [The line was somehow removed when using rhpkg new-sources to
