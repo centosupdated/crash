@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.3.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -19,6 +19,12 @@ Provides: bundled(gdb) = 7.6
 Patch0: lzo_snappy.patch
 Patch1: rhel8_build.patch
 Patch2: rhel8_arm64_52_bit_fix.patch
+Patch3: 0001-Fix-for-kmem-s-S-option-on-Linux-5.7-and-later-kerne.patch
+Patch4: 0002-Fix-waitq-command-for-Linux-4.13-and-later-kernels.patch
+Patch5: 0003-Handle-task_struct-state-member-changes-for-kernels-.patch
+Patch6: 0004-Handle-task_struct-cpu-member-changes-for-kernels-5..patch
+Patch7: 0005-Fix-live-debugging-with-lockdown-integrity.patch
+Patch8: rhel8_freepointer.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -42,6 +48,12 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch0 -p1 -b lzo_snappy.patch
 %patch1 -p1 -b rhel8_build.patch
 %patch2 -p1 -b rhel8_arm64_52_bit_fix.patch
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
 
 %build
 cp %{SOURCE1} .
@@ -72,6 +84,13 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Thu Nov 18 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-3
+- Fix for "sched: Change task_struct::state"
+- Fix for "sched: move CPU field back into thread_info if THREAD_INFO_IN_TASK=y"
+- Fix live debugging with lockdown=integrity
+- Fix 'waitq' command for Linux 4.13 and later kernels
+- Fix for "kmem -s|-S" option on Linux 5.7 and later kernels
+
 * Fri May 14 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-2
 - Update the sha512 hash in the sources file to solve the
   compilation issues
