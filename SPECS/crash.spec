@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 8.0.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: GPLv3
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
 Source1: http://ftp.gnu.org/gnu/gdb/gdb-10.2.tar.gz
@@ -24,6 +24,16 @@ Patch3: 0002-defs.h-fix-breakage-of-compatibility-of-struct-machd.patch
 Patch4: 0003-defs.h-fix-breakage-of-compatibility-of-struct-symbo.patch
 Patch5: 0001-Fix-pvops-Xen-detection-for-arm-machine.patch
 Patch6: 0002-Handle-blk_mq_ctx-member-changes-for-kernels-5.16-rc.patch
+Patch7: 0001-Fix-for-timer-r-option-to-display-all-the-per-CPU-cl.patch
+Patch8: 0002-Fix-for-bt-v-option-to-display-the-stack-end-address.patch
+Patch9: 0003-Fix-for-HZ-calculation-on-Linux-5.14-and-later.patch
+Patch10: 0004-memory-Handle-struct-slab-changes-on-Linux-5.17-rc1-.patch
+Patch11: 0005-Move-the-initialization-of-boot_date-to-task_init.patch
+Patch12: 0006-Remove-ptype-command-from-ps-t-option-to-reduce-memo.patch
+Patch13: 0007-GDB-fix-completion-related-libstdc-assert.patch
+Patch14: 0008-Improve-the-ps-performance-for-vmcores-with-large-nu.patch
+Patch15: 0009-arm64-Fix-segfault-by-bt-command-with-offline-cpus.patch
+Patch16: 0010-Fix-for-kmem-s-S-and-bt-F-F-on-Linux-5.17-rc1.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -50,6 +60,16 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
 
 %build
 
@@ -75,6 +95,12 @@ cp -p defs.h %{buildroot}%{_includedir}/crash
 %{_includedir}/*
 
 %changelog
+* Mon Feb 07 2022 Lianbo Jiang <lijiang@redhat.com> - 8.0.0-5
+- Fix segfault on aarch64 for "bt -a|-c" command
+- Fix segfault for the "l" command of gdb
+- Fix HZ calculation on Linux 5.14 and later
+- Fix for other issues
+
 * Wed Dec 29 2021 Lianbo Jiang <lijiang@redhat.com> - 8.0.0-4
 - Handle blk_mq_ctx member changes for kernels 5.16-rc1 and later
 
