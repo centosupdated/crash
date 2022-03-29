@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 7.3.0
-Release: 2%{?dist}
+Version: 7.3.1
+Release: 5%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -13,12 +13,25 @@ URL: https://crash-utility.github.io
 ExclusiveOS: Linux
 ExclusiveArch: %{ix86} ia64 x86_64 ppc ppc64 s390 s390x %{arm} aarch64 ppc64le
 Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
-BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel
+BuildRequires: ncurses-devel zlib-devel lzo-devel bison snappy-devel libzstd-devel
 Requires: binutils
 Provides: bundled(gdb) = 7.6
-Patch0: lzo_snappy.patch
+Patch0: lzo_snappy_zstd.patch
 Patch1: rhel8_build.patch
-Patch2: rhel8_arm64_52_bit_fix.patch
+Patch2: rhel8_freepointer.patch
+Patch3: 0001-arm64-Support-overflow-stack-panic.patch
+Patch4: 0002-defs.h-fix-breakage-of-compatibility-of-struct-symbo.patch
+Patch5: 0001-Fix-pvops-Xen-detection-for-arm-machine.patch
+Patch6: 0002-Handle-blk_mq_ctx-member-changes-for-kernels-5.16-rc.patch
+Patch7: 0003-Fix-for-timer-r-option-to-display-all-the-per-CPU-cl.patch
+Patch8: 0004-Fix-for-bt-v-option-to-display-the-stack-end-address.patch
+Patch9: 0005-Fix-for-HZ-calculation-on-Linux-5.14-and-later.patch
+Patch10: 0006-memory-Handle-struct-slab-changes-on-Linux-5.17-rc1-.patch
+Patch11: 0007-Move-the-initialization-of-boot_date-to-task_init.patch
+Patch12: 0008-Remove-ptype-command-from-ps-t-option-to-reduce-memo.patch
+Patch13: 0009-Improve-the-ps-performance-for-vmcores-with-large-nu.patch
+Patch14: 0010-arm64-Fix-segfault-by-bt-command-with-offline-cpus.patch
+Patch15: 0011-Fix-for-kmem-s-S-and-bt-F-F-on-Linux-5.17-rc1.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -39,9 +52,22 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 
 %prep
 %setup -n %{name}-%{version} -q
-%patch0 -p1 -b lzo_snappy.patch
+%patch0 -p1 -b lzo_snappy_zstd.patch
 %patch1 -p1 -b rhel8_build.patch
-%patch2 -p1 -b rhel8_arm64_52_bit_fix.patch
+%patch2 -p1 -b rhel8_freepointer.patch
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
 
 %build
 cp %{SOURCE1} .
@@ -72,6 +98,31 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Tue Feb 08 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.1-5
+- Rebuild for osci badfuncs issue
+
+* Mon Feb 07 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.1-4
+- Fix segfault on aarch64 for "bt -a|-c" command
+- Fix HZ calculation on Linux 5.14 and later
+- Fix for "timer -r" option to display all the per-CPU clocks
+
+* Mon Dec 13 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.1-3
+- Fix segmentation fault caused by crash extension modules
+- Support the overflow stack exception handling on aarch64
+
+* Tue Dec 07 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.1-2
+- Enable ZSTD feature support
+
+* Fri Nov 26 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.1-1
+- Rebase to the latest crash-7.3.1
+
+* Thu Nov 18 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-3
+- Fix for "sched: Change task_struct::state"
+- Fix for "sched: move CPU field back into thread_info if THREAD_INFO_IN_TASK=y"
+- Fix live debugging with lockdown=integrity
+- Fix 'waitq' command for Linux 4.13 and later kernels
+- Fix for "kmem -s|-S" option on Linux 5.7 and later kernels
+
 * Fri May 14 2021 Lianbo Jiang <lijiang@redhat.com> - 7.3.0-2
 - Update the sha512 hash in the sources file to solve the
   compilation issues
@@ -90,7 +141,7 @@ rm -rf %{buildroot}
 - Also minimize the rhel-only patches to the bare minimum.
   Resolves: rhbz#1881854
 
-* Wed Nov 5 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-8
+* Thu Nov 5 2020 Bhupesh Sharma <bhsharma@redhat.com> - 7.2.8-8
 - crash/arm64: Fix arm64 read error with 'idmap_ptrs_per_pgd' symbol with debug kernel
   Resolves: rhbz#1876039
 
