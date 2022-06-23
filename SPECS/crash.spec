@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.3.2
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -19,6 +19,22 @@ Provides: bundled(gdb) = 7.6
 Patch0: lzo_snappy_zstd.patch
 Patch1: rhel8_build.patch
 Patch2: rhel8_freepointer.patch
+Patch3: 0001-ppc64-update-the-NR_CPUS-to-8192.patch
+Patch4: 0002-sbitmapq-remove-struct-and-member-validation-in-sbit.patch
+Patch5: 0003-sbitmapq-fix-invalid-offset-for-sbitmap_queue_alloc_.patch
+Patch6: 0004-sbitmapq-fix-invalid-offset-for-sbitmap_queue_round_.patch
+Patch7: 0005-sbitmapq-fix-invalid-offset-for-sbitmap_word_depth-o.patch
+Patch8: 0007-bt-x86_64-filter-out-idle-task-stack.patch
+Patch9: 0008-bt-arm64-add-support-for-bt-n-idle.patch
+Patch10: 0010-Enhance-dev-d-D-options-to-support-blk-mq-sbitmap.patch
+Patch11: 0011-Fix-for-dev-d-D-options-to-support-blk-mq-change-on-.patch
+Patch12: 0012-Doc-update-man-page-for-the-bpf-and-sbitmapq-command.patch
+Patch13: 0013-sbitmapq-Fix-for-sbitmap_queue-without-ws_active-mem.patch
+Patch14: 0014-sbitmapq-Fix-for-sbitmap_word-without-cleared-member.patch
+Patch15: 0015-sbitmapq-Fix-for-sbitmap_queue-without-min_shallow_d.patch
+Patch16: 0016-Make-dev-d-D-options-parse-sbitmap-on-Linux-4.18-and.patch
+Patch17: 0017-sbitmapq-Fix-for-kernels-without-struct-wait_queue_h.patch
+Patch18: 0018-sbitmapq-Limit-kernels-without-sbitmap-again.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -42,6 +58,22 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch0 -p1 -b lzo_snappy_zstd.patch
 %patch1 -p1 -b rhel8_build.patch
 %patch2 -p1 -b rhel8_freepointer.patch
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
 
 %build
 cp %{SOURCE1} .
@@ -72,6 +104,9 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Thu Jun 16 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.2-2
+- Enhance "dev -d|-D" options to support blk-mq sbitmap
+
 * Mon May 16 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.2-1
 - Rebase to upstream crash 7.3.2
 
