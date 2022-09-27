@@ -3,8 +3,8 @@
 #
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
-Version: 8.0.0
-Release: 6%{?dist}
+Version: 8.0.1
+Release: 2%{?dist}
 License: GPLv3
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
 Source1: http://ftp.gnu.org/gnu/gdb/gdb-10.2.tar.gz
@@ -18,24 +18,23 @@ Requires: binutils
 Provides: bundled(libiberty)
 Provides: bundled(gdb) = 10.2
 Patch0: lzo_snappy_zstd.patch
-Patch1: crash-8.0.0_build.patch
-Patch2: 0001-arm64-Support-overflow-stack-panic.patch
-Patch3: 0002-defs.h-fix-breakage-of-compatibility-of-struct-machd.patch
-Patch4: 0003-defs.h-fix-breakage-of-compatibility-of-struct-symbo.patch
-Patch5: 0001-Fix-pvops-Xen-detection-for-arm-machine.patch
-Patch6: 0002-Handle-blk_mq_ctx-member-changes-for-kernels-5.16-rc.patch
-Patch7: 0001-Fix-for-timer-r-option-to-display-all-the-per-CPU-cl.patch
-Patch8: 0002-Fix-for-bt-v-option-to-display-the-stack-end-address.patch
-Patch9: 0003-Fix-for-HZ-calculation-on-Linux-5.14-and-later.patch
-Patch10: 0004-memory-Handle-struct-slab-changes-on-Linux-5.17-rc1-.patch
-Patch11: 0005-Move-the-initialization-of-boot_date-to-task_init.patch
-Patch12: 0006-Remove-ptype-command-from-ps-t-option-to-reduce-memo.patch
-Patch13: 0007-GDB-fix-completion-related-libstdc-assert.patch
-Patch14: 0008-Improve-the-ps-performance-for-vmcores-with-large-nu.patch
-Patch15: 0009-arm64-Fix-segfault-by-bt-command-with-offline-cpus.patch
-Patch16: 0010-Fix-for-kmem-s-S-and-bt-F-F-on-Linux-5.17-rc1.patch
-Patch17: 0001-arm64-Use-CONFIG_ARM64_VA_BITS-to-initialize-VA_BITS.patch
-Patch18: 0001-arm64-deduce-the-start-address-of-kernel-code-based-.patch
+Patch1: crash-8.0.1_build.patch
+Patch2: 0001-ppc64-update-the-NR_CPUS-to-8192.patch
+Patch3: 0001-sbitmapq-remove-struct-and-member-validation-in-sbit.patch
+Patch4: 0002-sbitmapq-fix-invalid-offset-for-sbitmap_queue_alloc_.patch
+Patch5: 0003-sbitmapq-fix-invalid-offset-for-sbitmap_queue_round_.patch
+Patch6: 0004-sbitmapq-fix-invalid-offset-for-sbitmap_word_depth-o.patch
+Patch7: 0005-Makefile-add-missing-crash_target.o-to-be-cleaned.patch
+Patch8: 0006-bt-x86_64-filter-out-idle-task-stack.patch
+Patch9: 0007-bt-arm64-add-support-for-bt-n-idle.patch
+Patch10: 0008-gdb-print-details-of-unnamed-struct-and-union.patch
+Patch11: 0009-Enhance-dev-d-D-options-to-support-blk-mq-sbitmap.patch
+Patch12: 0010-Fix-for-dev-d-D-options-to-support-blk-mq-change-on-.patch
+Patch13: 0011-Doc-update-man-page-for-the-bpf-and-sbitmapq-command.patch
+Patch14: 0012-sbitmapq-Fix-for-sbitmap_queue-without-ws_active-mem.patch
+Patch15: 0013-sbitmapq-Fix-for-sbitmap_word-without-cleared-member.patch
+Patch16: 0014-sbitmapq-Fix-for-sbitmap_queue-without-min_shallow_d.patch
+Patch17: 0015-Make-dev-d-D-options-parse-sbitmap-on-Linux-4.18-and.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -56,7 +55,7 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %prep
 %setup -n %{name}-%{version} -q
 %patch0 -p1 -b lzo_snappy_zstd.patch
-%patch1 -p1 -b crash-8.0.0_build.patch
+%patch1 -p1 -b crash-8.0.1_build.patch
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
@@ -73,12 +72,11 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch15 -p1
 %patch16 -p1
 %patch17 -p1
-%patch18 -p1
 
 %build
 
 cp %{SOURCE1} .
-make RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" LDFLAGS="%{build_ldflags}"
+make -j`nproc` RPMPKG="%{version}-%{release}" CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" LDFLAGS="%{build_ldflags}"
 
 %install
 rm -rf %{buildroot}
@@ -99,8 +97,12 @@ cp -p defs.h %{buildroot}%{_includedir}/crash
 %{_includedir}/*
 
 %changelog
-* Fri Mar 04 2022 Lianbo Jiang <lijiang@redhat.com> - 8.0.0-6
-- Fix for "bt: read of IRQ stack failed" issue on aarch64
+* Fri Jun 10 2022 Lianbo Jiang <lijiang@redhat.com> - 8.0.1-2
+- Fix for the "struct -o" command issue
+- Enhance the "dev -d" and "bt" commands
+
+* Sat May 14 2022 Lianbo Jiang <lijiang@redhat.com> - 8.0.1-1
+- Rebase to upstream crash 8.0.1
 
 * Mon Feb 07 2022 Lianbo Jiang <lijiang@redhat.com> - 8.0.0-5
 - Fix segfault on aarch64 for "bt -a|-c" command
