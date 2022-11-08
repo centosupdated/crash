@@ -1,18 +1,6 @@
-From e09e3c038c853f9a332cf05a17e5fdee1c7837e0 Mon Sep 17 00:00:00 2001
-From: Lianbo Jiang <lijiang@redhat.com>
-Date: Thu, 18 Nov 2021 09:55:45 +0800
-Subject: [PATCH] fix freepointer issue
-
-Signed-off-by: Lianbo Jiang <lijiang@redhat.com>
----
- memory.c | 5 ++---
- 1 file changed, 2 insertions(+), 3 deletions(-)
-
-diff --git a/memory.c b/memory.c
-index a3cf8a86728d..81db9c7bee9f 100644
---- a/memory.c
-+++ b/memory.c
-@@ -19340,9 +19340,8 @@ freelist_ptr(struct meminfo *si, ulong ptr, ulong ptr_addr)
+--- crash-7.3.2/memory.c.orig
++++ crash-7.3.2/memory.c
+@@ -19412,9 +19412,8 @@ freelist_ptr(struct meminfo *si, ulong ptr, ulong ptr_addr)
  	if (VALID_MEMBER(kmem_cache_random)) {
  		/* CONFIG_SLAB_FREELIST_HARDENED */
  
@@ -25,5 +13,4 @@ index a3cf8a86728d..81db9c7bee9f 100644
  	} else
  		return ptr;
 -- 
-2.30.2
-
+fix freepointer issue
