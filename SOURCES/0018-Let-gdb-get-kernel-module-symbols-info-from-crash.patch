@@ -118,7 +118,7 @@ index 1f10006a2d63..f9d0018998df 100644
 +{
 +	struct syment *sp;
 +
-+	if ((sp = value_search_module(addr, offset))) {
++	if ((sp = value_search(addr, offset))) {
 +		return sp->name;
 +	} else {
 +		return NULL;
