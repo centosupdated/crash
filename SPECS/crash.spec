@@ -4,7 +4,7 @@
 Summary: Kernel analysis utility for live systems, netdump, diskdump, kdump, LKCD or mcore dumpfiles
 Name: crash
 Version: 7.3.2
-Release: 2%{?dist}
+Release: 4%{?dist}
 License: GPLv3
 Group: Development/Debuggers
 Source0: https://github.com/crash-utility/crash/archive/crash-%{version}.tar.gz
@@ -35,6 +35,34 @@ Patch15: 0015-sbitmapq-Fix-for-sbitmap_queue-without-min_shallow_d.patch
 Patch16: 0016-Make-dev-d-D-options-parse-sbitmap-on-Linux-4.18-and.patch
 Patch17: 0017-sbitmapq-Fix-for-kernels-without-struct-wait_queue_h.patch
 Patch18: 0018-sbitmapq-Limit-kernels-without-sbitmap-again.patch
+Patch19: 0001-Fix-for-dev-command-on-Linux-5.11-and-later.patch
+Patch20: 0002-Extend-field-length-of-task-attributes.patch
+Patch21: 0003-ppc64-fix-bt-for-S-case.patch
+Patch22: 0004-ppc64-dynamically-allocate-h-w-interrupt-stack.patch
+Patch23: 0005-ppc64-rename-ppc64_paca_init-to-ppc64_paca_percpu_of.patch
+Patch24: 0006-ppc64-handle-backtrace-when-CPU-is-in-an-emergency-s.patch
+Patch25: 0007-ppc64-print-emergency-stacks-info-with-mach-command.patch
+Patch26: 0008-ppc64-use-a-variable-for-machdep-machspec.patch
+Patch27: 0009-arm64-Fix-for-st-_stext_vmlinux-not-initialized-when.patch
+Patch28: 0010-Fix-gcc-11-compiler-warnings-on-filesys.c.patch
+Patch29: 0011-Fix-gcc-11-compiler-warning-on-symbols.c.patch
+Patch30: 0012-Fix-gcc-11-compiler-warning-on-makedumpfile.c.patch
+Patch31: 0013-Fix-gcc-11-compiler-warning-on-kvmdump.c.patch
+Patch32: 0014-x86_64-Fix-for-AMD-SME-issue.patch
+Patch33: 0015-Makefile-Fix-unnecessary-re-patching-with-coreutils-.patch
+Patch34: 0016-arm64-use-TCR_EL1_T1SZ-to-get-the-correct-info-if-va.patch
+Patch35: 0017-Fix-task-R-by-adding-end-identifier-for-union-in-tas.patch
+Patch36: 0018-Let-gdb-get-kernel-module-symbols-info-from-crash.patch
+Patch37: 0019-x86_64-Correct-the-identifier-when-locating-the-call.patch
+Patch38: 0020-Add-debian-ubuntu-vmlinux-location-to-default-search.patch
+Patch39: 0021-Fix-gcc-12-compiler-warnings-on-lkcd_-.c.patch
+Patch40: 0022-Fix-for-the-invalid-linux_banner-pointer-issue.patch
+Patch41: 0023-Fix-kmem-failing-to-print-task-context-when-address-.patch
+Patch42: 0024-Fix-page-offset-issue-when-converting-physical-to-vi.patch
+Patch43: 0025-Let-kmem-print-task-context-with-physical-address.patch
+Patch44: 0026-ppc64-still-allow-to-move-on-if-the-emergency-stacks.patch
+Patch45: 0027-Fix-segmentation-fault-in-page_flags_init_from_pagef.patch
+Patch46: 0028-Fix-for-ps-vm-commands-to-display-correct-MEM-and-RS.patch
 
 %description
 The core analysis suite is a self-contained tool that can be used to
@@ -74,6 +102,34 @@ offered by Mission Critical Linux, or the LKCD kernel patch.
 %patch16 -p1
 %patch17 -p1
 %patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
+%patch26 -p1
+%patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+%patch45 -p1
+%patch46 -p1
 
 %build
 cp %{SOURCE1} .
@@ -104,6 +160,12 @@ rm -rf %{buildroot}
 %{_includedir}/*
 
 %changelog
+* Mon Nov 21 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.2-4
+- Fix for commit 2145b2bb79c5, there are different behaviors between gdb-7.6 and gdb-10.2
+
+* Thu Nov 17 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.2-3
+- Update to the latest commit a158590f475c from master branch
+
 * Thu Jun 16 2022 Lianbo Jiang <lijiang@redhat.com> - 7.3.2-2
 - Enhance "dev -d|-D" options to support blk-mq sbitmap
 
